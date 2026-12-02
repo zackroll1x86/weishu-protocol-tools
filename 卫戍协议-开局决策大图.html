@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卫戍协议·规程 · 开局 Ban 盟约 → 碰3 核心干员概率大图</title>
+<style>
+  :root{
+    --bg:#0b0f15; --panel:#131a24; --line:#243040; --txt:#e6edf3; --dim:#8b949e;
+    --teal:#4ed8af; --orange:#f6a329; --red:#e85a1a; --blue:#58a6ff; --gold:#e3b341; --purple:#bc8cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#12202b 0%,var(--bg) 55%);
+       color:var(--txt);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.6;padding:26px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:.3px}
+  h1 .em{color:var(--teal)}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:18px}
+  h2{font-size:16px;margin:22px 0 10px;color:var(--teal);border-left:3px solid var(--teal);padding-left:8px}
+  .card{background:rgba(19,26,36,.85);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+  input,select{width:100%;background:#0b0f15;color:var(--txt);border:1px solid var(--line);
+       border-radius:6px;padding:7px 9px;font-size:14px;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--teal)}
+  .bonds{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+  .bond{display:flex;align-items:center;gap:6px;background:#0e141c;border:1px solid var(--line);
+        border-radius:8px;padding:6px 9px;cursor:pointer;user-select:none;transition:.15s}
+  .bond:hover{border-color:#3a4a5f}
+  .bond.banned{background:#2a1414;border-color:#6b2a2a;opacity:.7}
+  .bond.banned .nm{text-decoration:line-through;color:#a06060}
+  .bond .nm{font-size:13px}
+  .bond .ct{margin-left:auto;font-size:11px;color:var(--dim);background:#0b0f15;border-radius:4px;padding:0 5px}
+  .bond.core{border-color:var(--gold)}
+  .bond.core .nm{color:var(--gold)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  button{background:#1a2634;color:var(--txt);border:1px solid #33465c;border-radius:8px;
+         padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  button:hover{border-color:var(--teal);color:var(--teal)}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;background:#1f6f54;color:#bff5e4;margin-right:4px}
+  .stat{display:flex;gap:12px;flex-wrap:wrap}
+  .stat .s{background:#0e141c;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:96px;flex:1}
+  .stat .s .k{font-size:12px;color:var(--dim)}
+  .stat .s .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .note{font-size:12.5px;color:var(--dim);margin-top:8px}
+  .note b{color:#c9d1d9}
+  .kbd{background:#0b0f15;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+  .warn{background:#2a1d10;border:1px solid #6b4a1f;border-radius:10px;padding:12px 16px;font-size:12.5px;color:#e3b341;margin-top:14px}
+  svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+
+<h1>卫戍协议·规程 · <span class="em">开局 Ban 盟约</span> → 碰3 核心干员概率大图</h1>
+<div class="sub">
+  规程共 <b>143 名干员</b>，各阶种数 <b>Ⅰ19 / Ⅱ24 / Ⅲ27 / Ⅳ27 / Ⅴ26 / Ⅵ20</b>（官方整理 CSV 统计）。
+  开局规则：<b>禁 5 个主盟约 + 5 个副盟约</b>。华法琳 = <b>Ⅳ 阶</b>（灵巧 / 聚合），所以「3 本碰3（合 Ⅲ 阶 → 发现 Ⅳ 阶）」才是她。
+</div>
+
+<div class="card">
+  <h2>① 核心干员</h2>
+  <div class="grid">
+    <div><label>名称</label><input id="coreName" value="华法琳"></div>
+    <div><label>阶级</label><select id="coreTier">
+      <option value="3">Ⅲ 阶</option><option value="4" selected>Ⅳ 阶</option>
+      <option value="5">Ⅴ 阶</option><option value="6">Ⅵ 阶</option></select></div>
+    <div><label>盟约（全被 ban 则她消失）</label><input id="coreBonds" value="灵巧,聚合"></div>
+  </div>
+  <div class="note">“碰3”口径：
+    <span id="mDiscover" class="tag">三合一 → 3选1发现</span>
+    <span id="mShop" class="tag" style="background:#33465c;cursor:pointer">刷新3次商店</span>　（点击切换）
+  </div>
+</div>
+
+<div class="card">
+  <h2>② 开局 Ban 盟约（点选 = 禁用，主/副各上限 5）</h2>
+  <div class="row">
+    <button id="btnBan">一键禁满 5 主 + 5 副（保留灵巧/聚合）</button>
+    <button id="btnClear">全部恢复</button>
+    <span class="note" id="banInfo" style="margin:0"></span>
+  </div>
+  <h2 style="margin-top:16px;font-size:14px;color:var(--gold);border-color:var(--gold)">主盟约（禁 5 个）</h2>
+  <div class="bonds" id="coreGrid"></div>
+  <h2 style="margin-top:16px;font-size:14px;color:var(--blue);border-color:var(--blue)">副盟约（禁 5 个）</h2>
+  <div class="bonds" id="addonGrid"></div>
+  <div class="note">数字 = 该盟约在规程店内的干员数（按官方整理 CSV 统计）。<b>金框</b> = 主盟约。华法琳的【灵巧】【聚合】都是副盟约，别把两个都 ban 了。</div>
+</div>
+
+<div class="card">
+  <h2>③ 牌库（Ban 后各阶种数 N，近似）</h2>
+  <div class="stat" id="poolStat"></div>
+  <div class="note" id="poolNote"></div>
+</div>
+
+<div class="card">
+  <h2>④ 决策大图：碰3 出核心干员的概率</h2>
+  <svg id="chart" viewBox="0 0 700 390"></svg>
+  <div class="note" id="chartNote"></div>
+</div>
+
+<div class="card">
+  <h2>⑤ 说明</h2>
+  <div class="note" style="line-height:1.9">
+    <b>碰3</b>：合成 3 个同阶干员 → 给 3 个「阶级+1」的发现选项。目标阶级 N 种时命中 = 1−C(N−1,3)/C(N,3) = <b>3/N</b>。<br>
+    <b>华法琳</b>：Ⅳ 阶，所以「3 本碰3」发现 Ⅳ 阶才是她（命中 = 3/N₄）。4 本碰3 → Ⅴ 阶、5 本碰3 → Ⅵ 阶，不是她。<br>
+    <b>Ban 的牌库</b>：本工具按「保留盟约的干员数占比」线性缩放各阶种数（因未内嵌 143 名干员的逐条明细，这是近似）；
+    真实规则是「主盟约全禁 → 出不了；主盟约过关再看副盟约，副盟约全禁 → 出不了」。<br>
+    <b>数据来源</b>：<span class="kbd">卫戍协议_干员数据库.csv</span>（规程，143 名）、<span class="kbd">阵容编辑器</span>、<span class="kbd">PRTS wiki</span>。
+  </div>
+</div>
+
+<div class="warn">
+  ⚠ 概率辅助工具。3/N 在“同阶级等概率”下成立；若官方按份数加权且同阶级份数相同，结论一致。
+  精确到“某一张具体干员”请用《发牌分析器》按份加权算。Ban 后的种数是线性近似，真实值以游戏内为准。
+</div>
+
+<script>
+const BASE_N = {1:19, 2:24, 3:27, 4:27, 5:25, 6:20};   // 规程：每阶牌库种数（暴躁铁皮非牌库，共142）
+const BASE_C = {1:12, 2:14, 3:18, 4:16, 5:8, 6:5};      // 每卡份数（复刻 config）
+const SLOTS  = {1:3, 2:4, 3:4, 4:5, 5:5, 6:5};
+
+const BONDS = [
+  {id:'乌萨斯', name:'乌萨斯', n:10, type:'core'},
+  {id:'叙拉古', name:'叙拉古', n:10, type:'core'},
+  {id:'炎',     name:'炎',     n:10, type:'core'},
+  {id:'维多利亚', name:'维多利亚', n:10, type:'core'},
+  {id:'谢拉格', name:'谢拉格', n:9,  type:'core'},
+  {id:'萨尔贡', name:'萨尔贡', n:10, type:'core'},
+  {id:'卡西米尔', name:'卡西米尔', n:10, type:'core'},
+  {id:'阿戈尔', name:'阿戈尔', n:10, type:'core'},
+  {id:'莱塔尼亚', name:'莱塔尼亚', n:10, type:'core'},
+  {id:'伊比利亚', name:'伊比利亚', n:10, type:'core'},
+  {id:'精准',   name:'精准',   n:12, type:'addon'},
+  {id:'迅捷',   name:'迅捷',   n:10, type:'addon'},
+  {id:'灵巧',   name:'灵巧',   n:11, type:'addon'},
+  {id:'奥术',   name:'奥术',   n:15, type:'addon'},
+  {id:'坚守',   name:'坚守',   n:13, type:'addon'},
+  {id:'助力',   name:'助力',   n:9,  type:'addon'},
+  {id:'远见',   name:'远见',   n:9,  type:'addon'},
+  {id:'奇迹',   name:'奇迹',   n:10, type:'addon'},
+  {id:'投资人', name:'投资人', n:5,  type:'addon'},
+  {id:'突袭',   name:'突袭',   n:10, type:'addon'},
+  {id:'不屈',   name:'不屈',   n:11, type:'addon'},
+  {id:'聚合',   name:'聚合',   n:12, type:'addon'},
+  {id:'协防干员', name:'协防干员', n:8, type:'addon'},
+  {id:'独行',   name:'独行',   n:3,  type:'addon'},
+  {id:'调和',   name:'调和',   n:2,  type:'addon'},
+];
+const CORE = BONDS.filter(b=>b.type==='core');
+const ADDON = BONDS.filter(b=>b.type==='addon');
+const TOTAL_SUM = BONDS.reduce((a,b)=>a+b.n,0);
+
+const state = { mode:'discover', banned:new Set() };
+const $ = id => document.getElementById(id);
+const pct = x => (x*100).toFixed(1)+'%';
+const cls = p => p>=0.5?'hi':(p>=0.2?'mid':'lo');
+
+function discoverP(N, dead){ if(dead||N<=0) return 0; if(N<=3) return 1; return 3/N; }
+function shopProb(U,c,M){ if(c<=0||M<=0||U<=0) return 0; if(M>=U) return 1; c=Math.min(c,U); let miss=1;
+  for(let i=0;i<M;i++){ miss*=(U-c-i)/(U-i); if(miss<=0) return 1; } return 1-miss; }
+
+function compute(){
+  const keptN = BONDS.filter(b=>!state.banned.has(b.id)).reduce((a,b)=>a+b.n,0);
+  const ratio = TOTAL_SUM>0 ? keptN/TOTAL_SUM : 1;
+  const N = {}; for(let t=1;t<=6;t++) N[t] = Math.max(0, Math.round(BASE_N[t]*ratio));
+  const coreBonds = $('coreBonds').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const dead = coreBonds.length>0 && coreBonds.every(b=>state.banned.has(b));
+  const coreTier = parseInt($('coreTier').value,10);
+  return { ratio, N, dead, coreBonds, coreTier };
+}
+
+function bondEl(b){
+  const el = document.createElement('div');
+  el.className = 'bond' + (b.type==='core'?' core':'') + (state.banned.has(b.id)?' banned':'');
+  el.innerHTML = `<span class="nm">${b.name}</span><span class="ct">${b.n}</span>`;
+  el.onclick = ()=>{
+    if(state.banned.has(b.id)){ state.banned.delete(b.id); }
+    else{
+      const cnt = BONDS.filter(x=>x.type===b.type && state.banned.has(x.id)).length;
+      if(cnt>=5){ alert((b.type==='core'?'主':'副')+'盟约最多禁 5 个'); return; }
+      state.banned.add(b.id);
+    }
+    render();
+  };
+  return el;
+}
+function renderBonds(){
+  $('coreGrid').innerHTML=''; CORE.forEach(b=>$('coreGrid').appendChild(bondEl(b)));
+  $('addonGrid').innerHTML=''; ADDON.forEach(b=>$('addonGrid').appendChild(bondEl(b)));
+  const c = BONDS.filter(b=>b.type==='core'&&state.banned.has(b.id)).length;
+  const a = BONDS.filter(b=>b.type==='addon'&&state.banned.has(b.id)).length;
+  $('banInfo').textContent = `已禁 主 ${c}/5 · 副 ${a}/5`;
+}
+function renderPool(c){
+  const box=$('poolStat'); box.innerHTML='';
+  for(let t=1;t<=6;t++){
+    const s=document.createElement('div'); s.className='s';
+    s.innerHTML=`<div class="k">${'ⅠⅡⅢⅣⅤⅥ'[t-1]} 阶种数</div><div class="v">${c.N[t]}</div>`;
+    box.appendChild(s);
+  }
+  $('poolNote').innerHTML = `保留盟约干员占比 ${(c.ratio*100).toFixed(0)}%；基准 Ⅰ19/Ⅱ24/Ⅲ27/Ⅳ27/Ⅴ26/Ⅵ20 按比例缩放。`+
+    (c.dead? ' <b style="color:var(--red)">⚠ 核心干员盟约全被禁，她不会出现！</b>':'');
+}
+function renderChart(c){
+  const svg=$('chart'), W=700,H=390,padL=70,padR=24,padT=48,padB=64;
+  const cw=W-padL-padR, ch=H-padT-padB;
+  const rows=[3,4,5].map(N=>{
+    if(state.mode==='discover'){ return {N, p:discoverP(c.N[N+1], c.dead)}; }
+    const t=c.coreTier; if(t>N) return {N,p:0};
+    const U=Object.keys(BASE_C).filter(x=>+x<=N).reduce((a,x)=>a+c.N[+x]*BASE_C[+x],0);
+    const p1=shopProb(U, BASE_C[t], SLOTS[N]); return {N, p:1-Math.pow(1-p1,3)};
+  });
+  const base=[3,4,5].map(N=>{
+    if(state.mode==='discover') return {p:discoverP(BASE_N[N+1],false)};
+    const t=c.coreTier; if(t>N) return {p:0};
+    const U=Object.keys(BASE_C).filter(x=>+x<=N).reduce((a,x)=>a+BASE_N[+x]*BASE_C[+x],0);
+    const p1=shopProb(U, BASE_C[t], SLOTS[N]); return {p:1-Math.pow(1-p1,3)};
+  });
+  const labels=['3 本碰3','4 本碰3','5 本碰3'];
+  const sub = state.mode==='discover'
+    ? ['→ Ⅳ 阶 · '+$('coreName').value,'→ Ⅴ 阶核心','→ Ⅵ 阶核心']
+    : ['（Ⅳ阶，3本刷不出）','→ '+$('coreName').value,'→ '+$('coreName').value];
+  const yOf=p=>padT+ch*(1-p);
+  let g='';
+  for(let v=0;v<=100;v+=25){ const y=yOf(v/100);
+    g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1c2836"/>`;
+    g+=`<text x="${padL-10}" y="${y+4}" fill="#5b6b7f" font-size="11" text-anchor="end">${v}%</text>`; }
+  const bw=90, gap=(cw-3*bw)/4;
+  rows.forEach((r,i)=>{
+    const x=padL+gap+i*(bw+gap), bh=ch*r.p;
+    const bx=x+bw*0.18, bwid=bw*0.64;
+    if(state.mode==='discover'){ const bbh=ch*base[i].p;
+      g+=`<rect x="${bx}" y="${yOf(base[i].p)}" width="${bwid}" height="${bbh}" rx="4" fill="#2a3a4d"/>`; }
+    const color=(state.mode==='discover'&&i===0)?'#4ed8af':(state.mode==='shop'?'#58a6ff':'#f6a329');
+    g+=`<rect x="${bx}" y="${yOf(r.p)}" width="${bwid}" height="${bh}" rx="4" fill="${color}" opacity="0.92"/>`;
+    g+=`<text x="${x+bw/2}" y="${yOf(r.p)-8}" fill="${color}" font-size="15" font-weight="700" text-anchor="middle">${pct(r.p)}</text>`;
+    g+=`<text x="${x+bw/2}" y="${padT+ch+22}" fill="#c9d1d9" font-size="13" text-anchor="middle">${labels[i]}</text>`;
+    g+=`<text x="${x+bw/2}" y="${padT+ch+40}" fill="#6b7b8f" font-size="11" text-anchor="middle">${sub[i]}</text>`;
+  });
+  g+=`<text x="${padL}" y="24" fill="#8b949e" font-size="12">实心 = 当前 ban 后　｜　深灰 = 未 ban 基准</text>`;
+  svg.innerHTML=g;
+  const mt = state.mode==='discover' ? '「三合一 → 3选1发现」：命中 = 3/N_target。'
+    : '「刷新3次商店」：≈ 1−(1−p)³（按份加权估算）。';
+  $('chartNote').innerHTML = mt + (c.dead?' <b style="color:var(--red)">（核心干员已被 ban，概率归零）</b>':'');
+}
+function render(){ const c=compute(); renderBonds(); renderPool(c); renderChart(c);
+  $('mDiscover').style.background = state.mode==='discover'?'#1f6f54':'#33465c';
+  $('mShop').style.background = state.mode==='shop'?'#1f6f54':'#33465c'; }
+
+$('btnBan').onclick = ()=>{
+  state.banned.clear();
+  const core = CORE.slice().sort((a,b)=>a.n-b.n);
+  core.slice(0,5).forEach(b=>state.banned.add(b.id));
+  const addon = ADDON.filter(b=>!['灵巧','聚合'].includes(b.id)).sort((a,b)=>a.n-b.n);
+  addon.slice(0,5).forEach(b=>state.banned.add(b.id));
+  render();
+};
+$('btnClear').onclick = ()=>{ state.banned.clear(); render(); };
+$('mDiscover').onclick = ()=>{ state.mode='discover'; render(); };
+$('mShop').onclick = ()=>{ state.mode='shop'; render(); };
+$('coreBonds').oninput = ()=>render();
+$('coreTier').onchange = ()=>render();
+render();
+</script>
+</body>
+</html>

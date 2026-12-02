@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卫戍协议·规程 · 精确 Ban 牌分析（143 干员逐条判定）</title>
+<style>
+  :root{
+    --bg:#0b0f15; --panel:#131a24; --line:#243040; --txt:#e6edf3; --dim:#8b949e;
+    --teal:#4ed8af; --orange:#f6a329; --red:#e85a1a; --blue:#58a6ff; --gold:#e3b341;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#12202b 0%,var(--bg) 55%);
+       color:var(--txt);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.6;padding:26px}
+  h1{font-size:22px;margin:0 0 4px}
+  h1 .em{color:var(--teal)}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:18px}
+  h2{font-size:15px;margin:22px 0 10px;color:var(--teal);border-left:3px solid var(--teal);padding-left:8px}
+  .card{background:rgba(19,26,36,.85);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+  input,select{width:100%;background:#0b0f15;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:14px;font-family:inherit}
+  .bonds{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px;margin-top:8px}
+  .bond{display:flex;align-items:center;gap:6px;background:#0e141c;border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer;user-select:none}
+  .bond:hover{border-color:#3a4a5f}
+  .bond.banned{background:#2a1414;border-color:#6b2a2a;opacity:.7}
+  .bond.banned .nm{text-decoration:line-through;color:#a06060}
+  .bond.core{border-color:var(--gold)} .bond.core .nm{color:var(--gold)}
+  .bond .nm{font-size:13px}
+  .bond .ct{margin-left:auto;font-size:11px;color:var(--dim);background:#0b0f15;border-radius:4px;padding:0 5px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  button{background:#1a2634;color:var(--txt);border:1px solid #33465c;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  button:hover{border-color:var(--teal);color:var(--teal)}
+  .stat{display:flex;gap:10px;flex-wrap:wrap}
+  .stat .s{background:#0e141c;border:1px solid var(--line);border-radius:10px;padding:7px 13px;min-width:88px;flex:1}
+  .stat .s .k{font-size:12px;color:var(--dim)}
+  .stat .s .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .note{font-size:12.5px;color:var(--dim);margin-top:8px}
+  .note b{color:#c9d1d9}
+  .kbd{background:#0b0f15;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+  .warn{background:#2a1d10;border:1px solid #6b4a1f;border-radius:10px;padding:12px 16px;font-size:12.5px;color:#e3b341;margin-top:14px}
+  svg{width:100%;height:auto;display:block}
+  .tier{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+  .tier-h{font-size:13px;color:var(--dim);margin-bottom:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{font-size:12px;padding:1px 8px;border-radius:5px;background:#123a30;color:#bff5e4;border:1px solid #1f6f54}
+  .chip.out{background:#2a1414;color:#c08080;border-color:#6b2a2a;text-decoration:line-through}
+  .chip.hit{box-shadow:0 0 0 1px var(--gold);background:#2e2410;color:#ffe9b0;border-color:#a07a2a}
+  .chip.new{background:#1a2a3a;color:#9fd0ff;border-color:#2f5a8a}
+  details.book{background:#0e141c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px}
+  details.book summary{cursor:pointer;font-size:13px;color:#c9d1d9}
+  details.book summary b{color:var(--teal)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-size:12px;background:#0e141c}
+  td.na{color:#444}
+</style>
+</head>
+<body>
+
+<h1>卫戍协议·规程 · <span class="em">精确 Ban 牌分析</span>（143 干员逐条判定）</h1>
+<div class="sub">
+  数据：规程 143 名干员（阶 + 盟约）逐条内嵌。开局 <b>禁 5 主 + 5 副</b>。
+  判定规则：<b>主盟约全禁 → 出不了；主盟约过关（或没有主盟约）再看副盟约，副盟约全禁 → 出不了</b>。
+</div>
+
+<div class="card">
+  <h2>① 核心干员</h2>
+  <div class="grid">
+    <div><label>名称</label><input id="coreName" value="华法琳"></div>
+    <div><label>阶级</label><select id="coreTier">
+      <option value="2">Ⅱ 阶</option><option value="3">Ⅲ 阶</option>
+      <option value="4" selected>Ⅳ 阶</option><option value="5">Ⅴ 阶</option><option value="6">Ⅵ 阶</option></select></div>
+  </div>
+  <div class="note">华法琳固定为 Ⅳ 阶 / 灵巧 + 聚合。碰3 出她 = 合 Ⅲ 阶 → 发现 Ⅳ 阶 → 3 / N₄。</div>
+</div>
+
+<div class="card">
+  <h2>② 开局 Ban（主/副各上限 5）</h2>
+  <div class="row">
+    <button id="btnBan">一键禁满 5 主 + 5 副（保留灵巧/聚合）</button>
+    <button id="btnClear">全部恢复</button>
+    <span class="note" id="banInfo" style="margin:0"></span>
+  </div>
+  <h2 style="margin-top:14px;font-size:13px;color:var(--gold);border-color:var(--gold)">主盟约（禁 5）</h2>
+  <div class="bonds" id="coreGrid"></div>
+  <h2 style="margin-top:14px;font-size:13px;color:var(--blue);border-color:var(--blue)">副盟约（禁 5）</h2>
+  <div class="bonds" id="addonGrid"></div>
+</div>
+
+<div class="card">
+  <h2>③ 各阶种数（精确，Ban 后）</h2>
+  <div class="stat" id="poolStat"></div>
+  <div class="note" id="poolNote"></div>
+</div>
+
+<div class="card">
+  <h2>④ 碰3 概率大图</h2>
+  <svg id="chart" viewBox="0 0 700 390"></svg>
+  <div class="note" id="chartNote"></div>
+</div>
+
+<div class="card">
+  <h2>⑤ 可用 / 不可用干员表（按阶）</h2>
+  <div id="tables"></div>
+</div>
+
+<div class="card">
+  <h2>⑥ 每一本可出干员（累计池）</h2>
+  <div class="note">本 N 的调度中心可抽到 <b>Ⅰ～N 阶</b>全部可用干员；蓝色 = 本阶（N 阶）新增。</div>
+  <div id="perBook"></div>
+</div>
+
+<div class="card">
+  <h2>⑦ 每本各阶出现率（每次刷新）</h2>
+  <div class="row">
+    <button id="oddsSlot">单格出现率</button>
+    <button id="oddsRefresh">整次刷新至少一个</button>
+    <span class="note" id="oddsNote" style="margin:0"></span>
+  </div>
+  <div id="oddsBox"></div>
+</div>
+
+<div class="card">
+  <h2>⑧ 说明</h2>
+  <div class="note" style="line-height:1.9">
+    <b>碰3</b>：合成 3 个同阶 → 给 3 个「阶级+1」发现，命中 = 3/N（N 为该阶剩多少种）。<br>
+    <b>Ban</b>：主盟约（10 种）与副盟约（15 种）各禁 5；按“主全禁 / 副全禁”逐条判定，精确到每一名干员。<br>
+    <b>华法琳</b>：Ⅳ 阶，灵巧 + 聚合（都是副盟约）。若这两个都被 ban，她直接出不了，概率归零。<br>
+    <b>数据</b>：<span class="kbd">卫戍协议_干员数据库.csv</span>（规程 143 名，官方整理）。<b>暴躁铁皮</b>（Ⅴ阶）不进入商店牌库，已排除（牌库 142 名）。
+  </div>
+</div>
+
+<div class="warn">
+  ⚠ “碰3 命中 = 3/N” 假设同阶级等概率；若官方按份数加权且同阶级份数相同，结论一致。
+  本工具的 Ban 判定与种数是精确的（逐条 143 名），概率部分仍用 3/N 近似。
+</div>
+
+<script>
+/* ===== 规程 143 名干员：[名字, 阶, 盟约(用/分隔)] ===== */
+const OP = [
+["卡达",1,"奥术"],["地灵",1,"莱塔尼亚/独行"],["夏栎",1,"助力"],["幽灵鲨",1,"阿戈尔"],["慕斯",1,"维多利亚"],
+["折桠",1,"乌萨斯/不屈"],["拉普兰德",1,"叙拉古"],["拜松",1,"炎"],["摆渡人",1,"坚守/不屈"],["杰克",1,"突袭"],
+["深靛",1,"伊比利亚"],["灰喉",1,"精准"],["烈夏",1,"乌萨斯"],["艾丝黛尔",1,"萨尔贡/独行"],["褐果",1,"聚合"],
+["角峰",1,"谢拉格/坚守"],["野鬃",1,"卡西米尔/助力"],["陨星",1,"迅捷"],["霜叶",1,"灵巧"],
+["Miss.Christine",2,"维多利亚/奥术"],["云迹",2,"灵巧/奇迹"],["哈洛德",2,"维多利亚/谢拉格"],["复奏",2,"莱塔尼亚/叙拉古/奇迹"],
+["奥斯塔",2,"叙拉古"],["安哲拉",2,"阿戈尔/助力"],["宴",2,"不屈"],["承曦格雷伊",2,"精准/灵巧"],["折光",2,"莱塔尼亚"],
+["星极",2,"奇迹"],["星源",2,"助力"],["泡泡",2,"萨尔贡/坚守"],["波登可",2,"聚合/迅捷"],["渡桥",2,"远见"],
+["瑰盐",2,"伊比利亚/聚合"],["真理",2,"乌萨斯"],["矩",2,"炎"],["砾",2,"卡西米尔/不屈"],["莎草",2,"萨尔贡/聚合"],
+["蓝毒",2,"伊比利亚"],["蛇屠箱",2,"坚守"],["铸铁",2,"突袭"],["锡人",2,"投资人"],["雪猎",2,"谢拉格/精准"],
+["乌啾",3,"乌萨斯/聚合"],["乌有",3,"炎"],["伊桑",3,"奥术/突袭"],["伺夜",3,"叙拉古/精准"],["凯瑟琳",3,"维多利亚/远见"],
+["初雪",3,"谢拉格/协防干员"],["卡涅利安",3,"莱塔尼亚/萨尔贡/迅捷"],["历阵锐枪芬",3,"卡西米尔/远见"],["吉星",3,"奇迹"],
+["奥尔佳",3,"乌萨斯/灵巧"],["忍冬",3,"叙拉古/迅捷"],["斯卡蒂",3,"阿戈尔/突袭"],["旅骨",3,"伊比利亚/精准"],
+["极光",3,"谢拉格"],["水灯心",3,"维多利亚/独行/灵巧"],["海沫",3,"伊比利亚/不屈"],["深巡",3,"阿戈尔/坚守"],
+["瑕光",3,"卡西米尔/突袭"],["盟约·辅助干员",3,"调和"],["空弦",3,"精准/远见"],["罗比菈塔",3,"坚守/助力"],
+["耶拉",3,"谢拉格/奇迹"],["至简",3,"萨尔贡"],["车尔尼",3,"莱塔尼亚/坚守"],["青枳",3,"坚守/迅捷"],
+["风丸",3,"不屈"],["风絮",3,"炎/聚合"],
+["W",4,"迅捷"],["仇白",4,"炎/灵巧"],["余",4,"炎/坚守"],["华法琳",4,"灵巧/聚合"],["夜莺",4,"聚合/协防干员"],
+["安洁莉娜",4,"叙拉古/奇迹"],["寒檀",4,"远见"],["山",4,"投资人"],["异客",4,"萨尔贡/奥术"],["归溟幽灵鲨",4,"阿戈尔/不屈"],
+["斥罪",4,"叙拉古/不屈"],["森蚺",4,"萨尔贡/不屈"],["水月",4,"阿戈尔/灵巧"],["流明",4,"伊比利亚/聚合"],["涤火杰西卡",4,"维多利亚/坚守"],
+["淬羽赫默",4,"助力"],["温蒂",4,"伊比利亚/坚守"],["灵知",4,"谢拉格/迅捷"],["玛恩纳",4,"卡西米尔"],["白铁",4,"维多利亚/助力"],
+["维伊",4,"乌萨斯/奥术"],["艾雅法拉",4,"莱塔尼亚/奥术"],["赫德雷",4,"突袭"],["赫拉格",4,"乌萨斯/突袭"],["远牙",4,"卡西米尔/精准"],
+["霍尔海雅",4,"奥术/精准"],["黑键",4,"莱塔尼亚/精准"],
+["Mon3tr",5,"协防干员"],["暴躁铁皮",5,"协防干员"],["乌尔比安",5,"阿戈尔"],["佩佩",5,"萨尔贡/灵巧"],["冻河",5,"乌萨斯/迅捷"],
+["凛御银灰",5,"谢拉格/灵巧/投资人"],["可露希尔",5,"投资人"],["圣聆初雪",5,"谢拉格/奥术"],["塞雷娅",5,"坚守/协防干员"],
+["怒潮凛冬",5,"乌萨斯/奇迹"],["棘刺",5,"伊比利亚/奥术"],["歌蕾蒂娅",5,"阿戈尔"],["溯光星源",5,"奥术"],
+["焰尾",5,"卡西米尔/迅捷"],["纯烬艾雅法拉",5,"聚合/莱塔尼亚/远见"],["维娜·维多利亚",5,"维多利亚/奇迹"],
+["老鲤",5,"投资人/炎"],["艾丽妮",5,"伊比利亚"],["薇薇安娜",5,"莱塔尼亚/卡西米尔/奥术"],["贝洛内",5,"叙拉古/突袭"],
+["迷迭香",5,"精准/助力"],["铃兰",5,"叙拉古"],["阿米娅",5,"奇迹"],["隐德来希",5,"灵巧/不屈"],["鸿雪",5,"萨尔贡/精准"],
+["黍",5,"炎/远见"],
+["克莱门莎",6,"阿戈尔"],["史尔特尔",6,"突袭/不屈"],["塔露拉",6,"乌萨斯/奥术/协防干员"],["夕",6,"炎/奥术"],["妮芙",6,"迅捷/远见"],
+["帕拉斯",6,"灵巧/助力"],["引星棘刺",6,"伊比利亚/迅捷"],["机械师",6,"协防干员/坚守"],["浊心斯卡蒂",6,"阿戈尔/聚合"],
+["烛煌",6,"炎/维多利亚/迅捷"],["真言",6,"萨尔贡"],["缪尔赛思",6,"协防干员"],["耀骑士临光",6,"卡西米尔/突袭"],
+["荒芜拉普兰德",6,"叙拉古"],["蕾缪安",6,"精准"],["逻各斯",6,"奥术/远见"],["遥",6,"聚合/奇迹"],["酒神",6,"维多利亚"],
+["锏",6,"卡西米尔/谢拉格/莱塔尼亚"],["魔王",6,"调和"]
+];
+
+const CORE = new Set(['乌萨斯','叙拉古','炎','维多利亚','谢拉格','萨尔贡','卡西米尔','阿戈尔','莱塔尼亚','伊比利亚']);
+const ADDON = new Set(['精准','迅捷','灵巧','奥术','坚守','助力','远见','奇迹','投资人','突袭','不屈','聚合','协防干员','独行','调和']);
+const BASE_C = {1:12,2:14,3:18,4:16,5:8,6:5};   // 每卡份数（复刻 config）
+const SLOTS  = {1:3,2:4,3:4,4:5,5:5,6:5};      // 每本商店格数
+const NO_SHOP = new Set(['暴躁铁皮']);
+
+const OPS = OP.map(([n,t,b])=>({n, t, b:b.split('/')}));
+const CORE_LIST = [...CORE], ADDON_LIST = [...ADDON];
+
+/* 各盟约人数 */
+function bondCount(name){ return OPS.filter(o=>o.b.includes(name)).length; }
+
+const state = { banned:new Set(), oddsMode:'slot' };
+const $ = id => document.getElementById(id);
+const pct = x => (x*100).toFixed(1)+'%';
+
+function isAvail(o, banned){
+  const cores = o.b.filter(x=>CORE.has(x));
+  const adds  = o.b.filter(x=>ADDON.has(x));
+  if(cores.length && cores.every(x=>banned.has(x))) return false;
+  if(adds.length  && adds.every(x=>banned.has(x)))  return false;
+  return true;
+}
+function counts(banned){
+  const av={}, un={}, noshop=[];
+  for(let t=1;t<=6;t++){ av[t]=[]; un[t]=[]; }
+  OPS.forEach(o=>{
+    if(NO_SHOP.has(o.n)){ noshop.push(o); return; }
+    (isAvail(o,banned)?av:un)[o.t].push(o.n);
+  });
+  return {av,un,noshop};
+}
+function discoverP(N){ if(N<=0) return 0; if(N<=3) return 1; return 3/N; }
+
+function bondEl(name, isCore){
+  const el = document.createElement('div');
+  el.className = 'bond' + (isCore?' core':'') + (state.banned.has(name)?' banned':'');
+  el.innerHTML = `<span class="nm">${name}</span><span class="ct">${bondCount(name)}</span>`;
+  el.onclick = ()=>{
+    if(state.banned.has(name)){ state.banned.delete(name); }
+    else{
+      const cnt = (isCore?CORE_LIST:ADDON_LIST).filter(x=>state.banned.has(x)).length;
+      if(cnt>=5){ alert((isCore?'主':'副')+'盟约最多禁 5 个'); return; }
+      state.banned.add(name);
+    }
+    render();
+  };
+  return el;
+}
+function renderBonds(){
+  $('coreGrid').innerHTML='';  CORE_LIST.forEach(n=>$('coreGrid').appendChild(bondEl(n,true)));
+  $('addonGrid').innerHTML=''; ADDON_LIST.forEach(n=>$('addonGrid').appendChild(bondEl(n,false)));
+  const c = CORE_LIST.filter(x=>state.banned.has(x)).length;
+  const a = ADDON_LIST.filter(x=>state.banned.has(x)).length;
+  $('banInfo').textContent = `已禁 主 ${c}/5 · 副 ${a}/5`;
+}
+function renderPool(av){
+  const box=$('poolStat'); box.innerHTML='';
+  let total=0;
+  for(let t=1;t<=6;t++){
+    total += av[t].length;
+    const s=document.createElement('div'); s.className='s';
+    s.innerHTML=`<div class="k">${'ⅠⅡⅢⅣⅤⅥ'[t-1]} 阶</div><div class="v">${av[t].length}</div>`;
+    box.appendChild(s);
+  }
+  $('poolNote').innerHTML = `当前牌库可用 <b>${total}</b> 名（牌库共 ${OPS.length - NO_SHOP.size} 名；`+
+    `${[...NO_SHOP].join('、')} 非牌库，不参与抽卡）。`;
+}
+function renderChart(av){
+  const svg=$('chart'), W=700,H=390,padL=70,padR=24,padT=48,padB=64;
+  const cw=W-padL-padR, ch=H-padT-padB;
+  const rows=[3,4,5].map(N=>({N, p:discoverP((av[N+1]||[]).length)}));
+  const BASE_N=[0,19,24,27,27,26,20];
+  const baseRows=[3,4,5].map(N=>({p:discoverP(BASE_N[N+1])}));
+  const labels=['3 本碰3','4 本碰3','5 本碰3'];
+  const sub=['→ Ⅳ 阶 · 华法琳','→ Ⅴ 阶核心','→ Ⅵ 阶核心'];
+  const yOf=p=>padT+ch*(1-p);
+  let g='';
+  for(let v=0;v<=100;v+=25){ const y=yOf(v/100);
+    g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1c2836"/>`;
+    g+=`<text x="${padL-10}" y="${y+4}" fill="#5b6b7f" font-size="11" text-anchor="end">${v}%</text>`; }
+  const bw=90, gap=(cw-3*bw)/4;
+  rows.forEach((r,i)=>{
+    const x=padL+gap+i*(bw+gap), bh=ch*r.p, bx=x+bw*0.18, bwid=bw*0.64;
+    g+=`<rect x="${bx}" y="${yOf(baseRows[i].p)}" width="${bwid}" height="${ch*baseRows[i].p}" rx="4" fill="#2a3a4d"/>`;
+    const color=(i===0)?'#4ed8af':'#f6a329';
+    g+=`<rect x="${bx}" y="${yOf(r.p)}" width="${bwid}" height="${bh}" rx="4" fill="${color}" opacity="0.92"/>`;
+    g+=`<text x="${x+bw/2}" y="${yOf(r.p)-8}" fill="${color}" font-size="15" font-weight="700" text-anchor="middle">${pct(r.p)}</text>`;
+    g+=`<text x="${x+bw/2}" y="${padT+ch+22}" fill="#c9d1d9" font-size="13" text-anchor="middle">${labels[i]}</text>`;
+    g+=`<text x="${x+bw/2}" y="${padT+ch+40}" fill="#6b7b8f" font-size="11" text-anchor="middle">${sub[i]}</text>`;
+  });
+  g+=`<text x="${padL}" y="24" fill="#8b949e" font-size="12">实心 = 当前 ban 后　｜　深灰 = 未 ban 基准</text>`;
+  svg.innerHTML=g;
+  const n4=av[4].length;
+  $('chartNote').innerHTML = `当前 Ⅳ 阶剩 <b>${n4}</b> 种 → 3本碰3 命中华法琳 = 3/${n4} = <b>${pct(discoverP(n4))}</b>。` +
+    (isAvail({b:['灵巧','聚合']}, state.banned) ? '' : ' <b style="color:var(--red)">（华法琳的盟约已被全禁，她出不了）</b>');
+}
+function renderTables(c){
+  const box=$('tables'); box.innerHTML='';
+  for(let t=1;t<=6;t++){
+    const d=document.createElement('div'); d.className='tier';
+    const av=c.av[t], un=c.un[t];
+    d.innerHTML = `<div class="tier-h">${'ⅠⅡⅢⅣⅤⅥ'[t-1]} 阶　可用 <b>${av.length}</b> / 不可用 <b>${un.length}</b></div>`;
+    const chips=document.createElement('div'); chips.className='chips';
+    av.forEach(n=>{ const s=document.createElement('span'); s.className='chip'+(n==='华法琳'?' hit':''); s.textContent=n; chips.appendChild(s); });
+    un.forEach(n=>{ const s=document.createElement('span'); s.className='chip out'; s.textContent=n; chips.appendChild(s); });
+    d.appendChild(chips); box.appendChild(d);
+  }
+  if(c.noshop && c.noshop.length){
+    const d=document.createElement('div'); d.className='tier';
+    d.innerHTML=`<div class="tier-h">非牌库（不出现在商店）</div>`;
+    const chips=document.createElement('div'); chips.className='chips';
+    c.noshop.forEach(o=>{ const s=document.createElement('span'); s.className='chip out'; s.textContent=o.n+'（'+('ⅠⅡⅢⅣⅤⅥ'[o.t-1])+'阶）'; chips.appendChild(s); });
+    d.appendChild(chips); box.appendChild(d);
+  }
+}
+function renderPerBook(av){
+  const box=$('perBook'); box.innerHTML='';
+  for(let N=1;N<=6;N++){
+    let total=0;
+    for(let t=1;t<=N;t++) total+=av[t].length;
+    const d=document.createElement('details'); d.className='book';
+    d.innerHTML=`<summary>本 ${N} · 可出 <b>${total}</b> 名（Ⅰ–${'ⅠⅡⅢⅣⅤⅥ'[N-1]} 阶）· 本阶新增 ${av[N].length} 名</summary>`;
+    const wrap=document.createElement('div'); wrap.className='chips';
+    for(let t=1;t<=N;t++) for(const n of av[t]){
+      const s=document.createElement('span');
+      s.className='chip'+(t===N?' new':'')+(n==='华法琳'?' hit':'');
+      s.textContent=n; wrap.appendChild(s);
+    }
+    d.appendChild(wrap); box.appendChild(d);
+  }
+}
+function tierOdds(av){
+  const copies={}, cum={}; let s=0;
+  for(let t=1;t<=6;t++){ copies[t]=av[t].length*BASE_C[t]; s+=copies[t]; cum[t]=s; }
+  const rows=[];
+  for(let N=1;N<=6;N++){
+    const tot=cum[N], p=[];
+    for(let t=1;t<=6;t++){
+      let v = t<=N ? copies[t]/tot : 0;
+      if(state.oddsMode==='refresh') v = 1-Math.pow(1-v, SLOTS[N]);
+      p[t]=v;
+    }
+    rows.push({N, p, M:SLOTS[N], tot});
+  }
+  return rows;
+}
+function renderOdds(av){
+  const box=$('oddsBox'); const rows=tierOdds(av);
+  let html='<table><thead><tr><th>本</th>';
+  for(let t=1;t<=6;t++) html+=`<th>${'ⅠⅡⅢⅣⅤⅥ'[t-1]}</th>`;
+  html+='<th>格数</th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    html+=`<tr><td>${r.N} 本</td>`;
+    for(let t=1;t<=6;t++){
+      const v=r.p[t];
+      html+=`<td class="${v>0?'':'na'}">${v>0?(v*100).toFixed(1)+'%':'—'}</td>`;
+    }
+    html+=`<td>${r.M}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  box.innerHTML=html;
+  $('oddsNote').innerHTML = state.oddsMode==='slot'
+    ? '单格出现率 = 该阶份数 / ≤本 总份数（份数 = 种数 × 每卡份数）。'
+    : '整次刷新至少出一个该阶 ≈ 1−(1−单格率)^格数。';
+  $('oddsSlot').style.color = state.oddsMode==='slot' ? 'var(--teal)' : '';
+  $('oddsRefresh').style.color = state.oddsMode==='refresh' ? 'var(--teal)' : '';
+}
+function render(){
+  const c=counts(state.banned);
+  renderBonds(); renderPool(c.av); renderChart(c.av); renderTables(c); renderPerBook(c.av); renderOdds(c.av);
+}
+$('btnBan').onclick = ()=>{
+  state.banned.clear();
+  CORE_LIST.slice().sort((a,b)=>bondCount(a)-bondCount(b)).slice(0,5).forEach(n=>state.banned.add(n));
+  ADDON_LIST.filter(n=>!['灵巧','聚合'].includes(n)).sort((a,b)=>bondCount(a)-bondCount(b)).slice(0,5).forEach(n=>state.banned.add(n));
+  render();
+};
+$('btnClear').onclick = ()=>{ state.banned.clear(); render(); };
+$('oddsSlot').onclick = ()=>{ state.oddsMode='slot'; render(); };
+$('oddsRefresh').onclick = ()=>{ state.oddsMode='refresh'; render(); };
+$('coreName').oninput = ()=>render();
+$('coreTier').onchange = ()=>render();
+render();
+
+/* ===== 自动演示：地址带 #demo 时自动播放 ===== */
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+async function runDemo(){
+  const cards=document.querySelectorAll('.card');
+  const cores=['乌萨斯','叙拉古','炎','维多利亚','谢拉格'];
+  const adds=['调和','独行','投资人','协防干员','助力'];
+  window.scrollTo({top:0,behavior:'smooth'}); await sleep(1400);
+  if(cards[1]) cards[1].scrollIntoView({behavior:'smooth'}); await sleep(1200);
+  for(const n of cores){ state.banned.add(n); render(); await sleep(420); }
+  for(const n of adds){ state.banned.add(n); render(); await sleep(420); }
+  await sleep(1200);
+  if(cards[2]) cards[2].scrollIntoView({behavior:'smooth'}); await sleep(1600);
+  if(cards[3]) cards[3].scrollIntoView({behavior:'smooth'}); await sleep(2000);
+  if(cards[6]) cards[6].scrollIntoView({behavior:'smooth'}); await sleep(2000);
+  if(cards[5]) cards[5].scrollIntoView({behavior:'smooth'}); await sleep(1800);
+  if(cards[4]) cards[4].scrollIntoView({behavior:'smooth'}); await sleep(1600);
+  window.scrollTo({top:0,behavior:'smooth'}); await sleep(1200);
+}
+if(location.hash.indexOf('demo')>=0){ setTimeout(runDemo, 700); }
+</script>
+</body>
+</html>

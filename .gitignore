@@ -1,0 +1,10 @@
+# 依赖与产物
+node_modules/
+output/
+*.webm
+*.mp4
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
