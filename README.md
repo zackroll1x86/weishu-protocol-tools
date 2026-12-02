@@ -52,6 +52,11 @@ node record_demo.mjs
 
 > 当前版本的数据以游戏内为准；官方更新后需要同步「干员数据库」。
 
+## License
+
+代码与文档采用 **MIT License**（见 [LICENSE](./LICENSE)）。
+**游戏数据、干员名称与《明日方舟》相关素材版权归鹰角网络（Hypergryph），不在 MIT 授权范围内**（详见 [NOTICE.md](./NOTICE.md)）。
+
 ## 免责声明
 
 - 仅供学习与参考，不保证与官方逐帧一致。
@@ -69,6 +74,7 @@ node record_demo.mjs
 ├─ demo.html
 ├─ record_demo.mjs
 ├─ 一键录制.bat
+├─ LICENSE
 ├─ README.md
 └─ NOTICE.md
 ```
