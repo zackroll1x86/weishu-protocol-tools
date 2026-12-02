@@ -33,7 +33,8 @@
 ## 自动演示与录屏
 
 - 打开 `demo.html`，会自动跳转到工具的 `#demo` 模式：按脚本自动 ban、滚动、数字实时变化。
-- 录成视频（本机需 Node.js + Playwright）：
+- **Windows 一键录制**：双击 `一键录制.bat`（自动安装 Playwright/Chromium → 录制 → 打开输出目录）。
+- 手动录制（任意系统，需 Node.js + Playwright）：
 
 ```bash
 npm i -D playwright
@@ -67,6 +68,7 @@ node record_demo.mjs
 ├─ 明日方舟卫戍协议-规则与逻辑整理.md
 ├─ demo.html
 ├─ record_demo.mjs
+├─ 一键录制.bat
 ├─ README.md
 └─ NOTICE.md
 ```
